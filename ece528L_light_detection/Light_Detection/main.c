@@ -45,28 +45,10 @@ static uint16_t Duty_Cycle_Right = 3750;
  * ADDED Function declarations
  */
 #define LUX_STOP_THRESHOLD  500
-#define LUX_Max_THRESHOLD   83865.6
+#define LUX_MAX_THRESHOLD   83865.6
 #define DUTY_Cycle_Min      0
 #define DUTY_Cycle_Max      7000
 
-uint16_t Calculate_Duty_Cycle(double lux_value);
-{
-    double duty_cycle;
-
-    if (lux_value <= LUX_STOP_THRESHOLD)
-    {
-        return DUTY_Cycle_min;
-    }
-
-    if (lux_value >= LUX_MAX_THRESHOLD)
-    {
-        return DUTY_Cycle_Max;
-    }
-
-    duty_cycle = ((lux_value - LUX_STOP_THRESHOLD) / (LUX_MAX_THRESHOLD - LUX_STOP_THRESHOLD)) * DUTY_Cycle_Max;
-
-    return (uint16_t)duty_cycle;
-}
 
 /**
  * @brief This function samples the OPT3001 Ambient Light Sensor and calculates the lux.
@@ -114,10 +96,6 @@ int main(void)
 
     EUSCI_B1_I2C_Init();
 
-    OPT3001_Init();
-
-    EnableInterrupts();
-
     //Initialize I2C using EUSCI_B1 module
     EUSCI_B1_I2C_Init();
 
@@ -156,21 +134,33 @@ void Controller_1()
 //        Motor_Stop();
 //    }
 
-    uint16_t motor_duty_cycle;
 
-    motor_duty_cycle = Calculate_Duty_Cycle(lux);
-
-    Duty_Cycle_Left = motor_duty_cycle;
-    Duty_Cycle_Right = motor_duty_cycle;
-
-    if (motor_duty_cycle == DUTY_Cycle_Min)
+    if (lux <= LUX_STOP_THRESHOLD)
     {
         Motor_Stop();
     }
 
     else
     {
-        Motor_Forward(Duty_Cycle_Left, Duty_Cycle_Right);
+        uint16_t duty_cycle;
+        duty_cycle = 10000*((lux - LUX_STOP_THRESHOLD) / (LUX_MAX_THRESHOLD - LUX_STOP_THRESHOLD));
+
+        if (lux <= 5000)
+        {
+            Motor_Forward(duty_cycle, duty_cycle);
+        }
+        else if (lux <= 25000)
+        {
+            Motor_Forward(duty_cycle, duty_cycle);
+        }
+        else if (lux <= LUX_MAX_THRESHOLD)
+        {
+            Motor_Forward(duty_cycle, duty_cycle);
+        }
+        else
+        {
+            Motor_Forward(DUTY_Cycle_Max,DUTY_Cycle_Max);
+        }
     }
 }
 
@@ -183,5 +173,5 @@ void Sample_Light_Sensor()
 {
     Light = OPT3001_Read_Light();
     lux = (0.01) * (pow(2, Light.Exponent)) * (Light.Result);
-}
 
+}
