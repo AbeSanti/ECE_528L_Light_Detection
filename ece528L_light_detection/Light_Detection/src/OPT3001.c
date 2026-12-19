@@ -162,34 +162,63 @@ OPT3001_Config static OPT3001_Read_Configuration()
 
 void OPT3001_Init()
 {
-     P4->SEL0 &= ~(0x24);
-     P4->SEL1 &= ~(0x24);
+    // Configure the P4.5 and P4.2 pins as GPIO pins
+    // by clearing Bit 5 and Bit 2 in the SEL0 and SEL1 registers
+    P4->SEL0 &= ~(0x24);
+    P4->SEL1 &= ~(0x24);
 
-     P4->DIR &= ~(0x04);
+    // Configure the P4.2 pin as an input GPIO pin by
+    // Clearing Bit 2 in the DIR register
+    P4->DIR &= ~(0x04);
 
-     P4->REN |= 0x04;
+    // Enable the internal pull-up resistor for the P4.2 pin
+    // by setting Bit 2 in the REN register
+    P4->REN |= 0x04;
 
-     P4->OUT |= 0x04;
+    // Initialize the value of the P4.2 to high since an open-drain
+    // signal is high by default
+    P4->OUT |= 0x04;
 
-     P4->DIR |= 0x20;
+    // Configure the P4.5 pin as an output GPIO pin by
+    // setting Bit 5 in the DIR register
+    P4->DIR |= 0x20;
 
-     P4->OUT |= 0x20;
+    // Initialize the value of the P4.5 to high to power the OPT3001
+    P4->OUT |= 0x20;
 
-     Clock_Delay1ms(1);
+    // Provide a short delay of 1 millisecond after configuring the P4.5 and P4.2 pins
+    Clock_Delay1ms(1);
 
-     OPT3001_Config New_Config;
+    // Instantiate a new configuration struct that will be used to modify the
+    // configuration settings of the OPT3001
+    OPT3001_Config New_Config;
 
-     New_Config.RangeNumber = 0x0C;
+    // Set RN (Bits 15-22) to 0x0C
+    // This configures the device to operate in automatic
+    // full-scale setting mode
+    New_Config.RangeNumber = 0x0C;
 
-     New_Config.ConversionTime = 0;
+    // Set CT (Bit 11) of Configuration Register to a
+    // This sets the conversion time to 100ms
+    // If CT = 1, then the conversion time would be 800 ms,
+    // allowing for lower noise measurement
+    New_Config.ConversionTime = 0;
 
-     New_Config.Latch = 1;
+    // Set L (Bit 4) to 1
+    // This configures the device to function in latched window-style
+    // comparison operation, latching the interrupt reporting mechanisms
+    // until a user-controlled clearing event
+    New_Config.Latch = 1;
 
-     New_Config.ModeOfConversionOperation = 3;
+    // Set M (Bit 10-9) to 3
+    // This configures the device to perform continous conversions
+    New_Config.ModeOfConversionOperation = 3;
 
-     OPT3001_Write_Configuration(New_Config);
+    // Write the new configuration values to the OPT3001 configuration register
+    OPT3001_Write_Configuration(New_Config);
 
-     Read_Sensor_Configuration = OPT3001_Read_Configuration();
+    // Assign the configuration settings of the OPT3001 to another struct
+    Read_Sensor_Configuration = OPT3001_Read_Configuration();
 }
 
 OPT3001_Result OPT3001_Read_Light()

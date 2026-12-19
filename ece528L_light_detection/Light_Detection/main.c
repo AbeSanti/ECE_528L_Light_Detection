@@ -27,18 +27,25 @@
 #include "inc/Timer_A1_Interrupt.h"
 #include "inc/OPT3001.h"
 
+// Enable DEBUG_ACTIVE to view the output of the printf statements
 #define DEBUG_ACTIVE    1
 
+// Initialize lux threshold. Must be modified based on light intensity
 #define LUX_THRESHOLD 5000
 
+// Declare struct for the light sensor
 OPT3001_Result Light;
 
+// Declare global variable to store lux value
 static double lux = 0;
 
+// Declare global variable to indicate that lux has been measured by the light sensor
 static uint8_t lux_done = 0;
 
+// Set inital duty cycle of the left wheel to 25%
 static uint16_t Duty_Cycle_Left = 3750;
 
+// Set initial duty cycle of the right wheel to 25%
 static uint16_t Duty_Cycle_Right = 3750;
 
 /*
@@ -79,22 +86,27 @@ void Timer_A1_Periodic_Task(void);
 
 int main(void)
 {
+    // Initialize the 48 MHz Clock
     Clock_Init48MHz();
 
+    // Ensure that interrupts are disabled during initialization
     DisableInterrupts();
 
+    // Initialize the built-in red LED and the RGB LEDs
     LED1_Init();
     LED2_Init();
 
+    // Initialize the chassis board LEDs
     Chassis_Board_LEDs_Init();
 
+    // Initialize EUSCI_A0_UART to use the printf function
     EUSCI_A0_UART_Init_Printf();
 
+    // Initialize Timer A1 with Interrupts enabled and an interrupt rate of 1 kHz
     Timer_A1_Interrupt_Init(&Timer_A1_Periodic_Task, TIMER_A1_INT_CCR0_VALUE);
 
+    // Initialize the DC motors
     Motor_Init();
-
-    EUSCI_B1_I2C_Init();
 
     //Initialize I2C using EUSCI_B1 module
     EUSCI_B1_I2C_Init();
