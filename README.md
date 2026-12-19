@@ -71,6 +71,13 @@ Oscilloscope Probes | 3 | N/A
 ## Analysis and Results
 For the lab we were able to have the micro controller to communicate with the OPT3001 over I2C at the 0x44 address the the EUSCI_B1 module. Using the oscilloscope shoed use the expected wave form on SDA and SCL. The sensor readings changed depending on the light intensity detected. We changed the light intensity by moving the flashlight closer or farther away from the sensor.
 
+<b>I2C Transaction</b>
+<img width="4032" height="3024" alt="ece528L_i2c_transaction" src="https://github.com/user-attachments/assets/b7dc4116-1615-4db7-955f-6e5b1b96ab4f" />
+
+<b>OPT3001 I2C Adress</b>
+<img width="4032" height="3024" alt="ece528L_opt3001_i2c_address" src="https://github.com/user-attachments/assets/61fe8673-cd8b-4295-b8ea-8a4eaec137ee" />
+
+
 <b>Post-Lab Questions</b>
 
 1. <b>What would happen to the shape of the SCL and SDA signals if the values of the pull-up resistors were significantly increased?<b>
